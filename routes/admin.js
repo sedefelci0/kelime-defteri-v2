@@ -180,6 +180,61 @@ router.get('/students', requireAuth, requireOwner, async (req, res) => {
   }
 });
 
+// Bir öğrencinin en az bir kez yanlış yaptığı kelimeleri, her kelime için
+// tüm deneme geçmişi (tarih sırasıyla doğru/yanlış) ile döner. Hiç yanlışı
+// olmayan kelimeler listede hiç görünmez. Geçmiş, word_review_events
+// tablosu eklendiği tarihten itibaren tutuluyor (bkz. routes/progress.js) —
+// bu tablo öncesindeki eski denemeler için kayıt yoktur.
+router.get('/students/:id/wrong-words', requireAuth, requireOwner, async (req, res) => {
+  try {
+    const studentId = Number(req.params.id);
+    if (!Number.isInteger(studentId)) return res.status(400).json({ error: 'Geçersiz öğrenci id.' });
+
+    const { rows } = await pool.query(
+      `SELECT wre.word_id, w.english, w.turkish_meaning, wre.is_correct, wre.reviewed_at
+       FROM word_review_events wre
+       JOIN words w ON w.id = wre.word_id
+       WHERE wre.user_id = $1
+         AND wre.word_id IN (
+           SELECT word_id FROM word_review_events WHERE user_id = $1 AND is_correct = FALSE
+         )
+       ORDER BY wre.word_id, wre.reviewed_at ASC`,
+      [studentId]
+    );
+
+    const byWord = new Map();
+    for (const r of rows) {
+      if (!byWord.has(r.word_id)) {
+        byWord.set(r.word_id, {
+          wordId: r.word_id,
+          english: r.english,
+          turkishMeaning: r.turkish_meaning,
+          events: [],
+        });
+      }
+      byWord.get(r.word_id).events.push({ isCorrect: r.is_correct, reviewedAt: r.reviewed_at });
+    }
+
+    const words = Array.from(byWord.values()).map((w) => ({
+      ...w,
+      stillWrong: !w.events[w.events.length - 1].isCorrect,
+      lastReviewedAt: w.events[w.events.length - 1].reviewedAt,
+    }));
+
+    // Hâlâ yanlış yapılanlar en üstte (en yeni yanlıştan başlayarak), öğrenilmiş
+    // olanlar altta (yine en yeniden eskiye).
+    words.sort((a, b) => {
+      if (a.stillWrong !== b.stillWrong) return a.stillWrong ? -1 : 1;
+      return new Date(b.lastReviewedAt) - new Date(a.lastReviewedAt);
+    });
+
+    res.json(words);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Yanlış kelime geçmişi yüklenirken hata oluştu.' });
+  }
+});
+
 // --- Öğrenci verisini sıfırlama ---
 
 // Bir veya birden çok öğrencinin quiz/sınav/çalışma süresi/konu özeti/kişisel cevap/
@@ -191,6 +246,7 @@ router.get('/students', requireAuth, requireOwner, async (req, res) => {
 async function resetStudentsData(client, userIds) {
   if (!userIds || userIds.length === 0) return;
   await client.query('DELETE FROM user_progress WHERE user_id = ANY($1)', [userIds]);
+  await client.query('DELETE FROM word_review_events WHERE user_id = ANY($1)', [userIds]).catch(() => {});
   await client.query('DELETE FROM exam_answer_stats WHERE user_id = ANY($1)', [userIds]);
   await client.query('UPDATE users SET total_study_seconds = 0 WHERE id = ANY($1)', [userIds]);
   await client.query('DELETE FROM topic_progress WHERE user_id = ANY($1)', [userIds]);

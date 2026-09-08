@@ -25,6 +25,27 @@ pool
   .then(() => console.log('[db] daily_stats hazır.'))
   .catch((e) => console.error('[db] daily_stats oluşturulamadı:', e.message));
 
+// Bir kelimenin her tekil "Biliyorum / Tekrar Göster" denemesini tarihiyle
+// birlikte loglar — user_progress sadece TOPLAM sayaç tuttuğu için (hangi
+// sırada doğru/yanlış yapıldığı bilgisi orada yok), öğretmen panelindeki
+// "yanlış yapılan kelimeler" kronolojik geçmişi (bkz. routes/admin.js
+// GET /students/:id/wrong-words) bu tablodan besleniyor. Bu tablo eklenmeden
+// ÖNCEKİ denemeler için geçmiş yoktur — sadece bundan sonraki denemeler loglanır.
+pool
+  .query(`CREATE TABLE IF NOT EXISTS word_review_events (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    word_id     INTEGER NOT NULL REFERENCES words(id) ON DELETE CASCADE,
+    is_correct  BOOLEAN NOT NULL,
+    reviewed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`)
+  .then(() => pool.query(
+    `CREATE INDEX IF NOT EXISTS idx_word_review_events_user_word
+     ON word_review_events(user_id, word_id, reviewed_at)`
+  ))
+  .then(() => console.log('[db] word_review_events hazır.'))
+  .catch((e) => console.error('[db] word_review_events oluşturulamadı:', e.message));
+
 // Belirli bir deste (ve varsa ünite) için özet: kaç kelime new / learning / known
 // Örnek: GET /api/progress/summary?deck=5-sinif&unit=1
 router.get('/summary', requireAuth, async (req, res) => {
@@ -445,6 +466,11 @@ router.post('/:wordId', requireAuth, async (req, res) => {
          correct_count = daily_stats.correct_count + $2,
          wrong_count   = daily_stats.wrong_count   + $3`,
       [req.session.userId, knewIt ? 1 : 0, knewIt ? 0 : 1]
+    ).catch(() => {});
+
+    pool.query(
+      `INSERT INTO word_review_events (user_id, word_id, is_correct) VALUES ($1, $2, $3)`,
+      [req.session.userId, wordId, knewIt]
     ).catch(() => {});
 
     res.json({ wordId, status, timesCorrect, timesWrong });

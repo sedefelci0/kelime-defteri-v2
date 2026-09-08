@@ -320,7 +320,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
+.student-name:hover { color: var(--deck-purple-accent, #7C6CE0); text-decoration: underline; }
 .student-email {
   font-size: 12px;
   color: var(--muted, #6b6b80);
@@ -660,6 +662,51 @@
 .note-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
 .note-content { font-size: 13.5px; color: var(--ink, #1a1a2e); white-space: pre-wrap; line-height: 1.5; }
 .note-date { font-size: 11.5px; color: var(--muted, #6b6b80); margin-top: 6px; }
+
+/* ── Yanlış Yapılan Kelimeler modalı ─────────────────────── */
+.wrong-words-modal-card { width: 620px; }
+
+.wrong-word-row {
+  padding: 12px 14px;
+  background: #FAFAF9;
+  border: 1px solid #E8E4DC;
+  border-radius: 10px;
+}
+.wrong-word-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.wrong-word-title { font-weight: 600; font-size: 14px; color: var(--ink, #1a1a2e); }
+.wrong-word-meaning { font-weight: 400; color: var(--muted, #6b6b80); }
+
+.wrong-word-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.wrong-word-badge--still { background: #FBEAE5; color: var(--clay-deep, #8f3f28); }
+.wrong-word-badge--learned { background: #E1F5EE; color: var(--deck-green-accent, #2D9B6F); }
+
+.wrong-word-sequence { display: flex; flex-wrap: wrap; gap: 5px; }
+.wrong-word-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: default;
+}
+.wrong-word-mark--wrong { background: #FBEAE5; color: var(--clay-deep, #8f3f28); }
+.wrong-word-mark--correct { background: #E1F5EE; color: var(--deck-green-accent, #2D9B6F); }
 
 /* ── Sekme badge ─────────────────────────────────────── */
 .tab-badge {

@@ -198,6 +198,7 @@ function renderStudents() {
       if (s.personalAnswers.length > 0) openPersonalAnswersModal(s);
     });
     tr.querySelector('.wheel-cell-btn').addEventListener('click', () => openWheelModal(s));
+    tr.querySelector('.student-name').addEventListener('click', () => openWrongWordsModal(s));
     tbodyEl.appendChild(tr);
   });
 }
@@ -533,6 +534,61 @@ document.getElementById('wheel-reset-all-btn').addEventListener('click', async (
   } catch (err) {
     alert(err.message || 'Toplu çark sıfırlama sırasında hata oluştu.');
   }
+});
+
+// --- Yanlış Yapılan Kelimeler modalı ---
+// Bir öğrencinin en az bir kez yanlış yaptığı kelimeleri, her kelime için
+// tarih sıralı ✗/✓ geçmişiyle gösterir (bkz. GET /api/admin/students/:id/wrong-words).
+// Not: bu geçmiş sadece word_review_events tablosunun eklendiği tarihten
+// itibaren tutuluyor — daha önceki denemeler için kayıt yok.
+const wrongWordsModal = document.getElementById('wrong-words-modal');
+const wrongWordsModalTitle = document.getElementById('wrong-words-modal-title');
+const wrongWordsModalList = document.getElementById('wrong-words-modal-list');
+
+async function openWrongWordsModal(student) {
+  wrongWordsModalTitle.textContent = `${student.displayName} — Yanlış Yapılan Kelimeler`;
+  wrongWordsModalList.innerHTML = '<p class="q-empty-hint">Yükleniyor…</p>';
+  wrongWordsModal.style.display = 'flex';
+
+  let words;
+  try {
+    words = await getJSON(`/api/admin/students/${student.id}/wrong-words`);
+  } catch (err) {
+    wrongWordsModalList.innerHTML = `<p class="q-empty-hint">${err.message || 'Yüklenirken hata oluştu.'}</p>`;
+    return;
+  }
+
+  if (words.length === 0) {
+    wrongWordsModalList.innerHTML = '<p class="q-empty-hint">Bu öğrenci henüz hiç kelimede yanlış yapmamış (ya da kayıt tutulmaya başladığından beri).</p>';
+    return;
+  }
+
+  wrongWordsModalList.innerHTML = '';
+  words.forEach((w) => {
+    const row = document.createElement('div');
+    row.className = 'wrong-word-row';
+
+    const marksHtml = w.events.map((e) => {
+      const cls = e.isCorrect ? 'wrong-word-mark--correct' : 'wrong-word-mark--wrong';
+      const symbol = e.isCorrect ? '✓' : '✗';
+      return `<span class="wrong-word-mark ${cls}" title="${formatDate(e.reviewedAt)}">${symbol}</span>`;
+    }).join('');
+
+    row.innerHTML = `
+      <div class="wrong-word-top">
+        <div class="wrong-word-title">${w.english} <span class="wrong-word-meaning">— ${w.turkishMeaning}</span></div>
+        <span class="wrong-word-badge ${w.stillWrong ? 'wrong-word-badge--still' : 'wrong-word-badge--learned'}">
+          ${w.stillWrong ? 'Hâlâ Yanlış Yapıyor' : 'Öğrenildi'}
+        </span>
+      </div>
+      <div class="wrong-word-sequence">${marksHtml}</div>
+    `;
+    wrongWordsModalList.appendChild(row);
+  });
+}
+
+document.getElementById('wrong-words-modal-close').addEventListener('click', () => {
+  wrongWordsModal.style.display = 'none';
 });
 
 // --- Veri sıfırlama ---
@@ -1206,7 +1262,7 @@ async function openQuizDetail(windowId) {
 document.getElementById('qz-detail-close').addEventListener('click', () => { qzDetailModal.style.display = 'none'; });
 
 // --- Tüm popup'lar için: ESC ile kapatma + arka plana tıklayınca kapatma ---
-const ALL_MODALS = [notesModal, personalAnswersModal, topicDetailModal, wheelModal, qzDetailModal];
+const ALL_MODALS = [notesModal, personalAnswersModal, topicDetailModal, wheelModal, qzDetailModal, wrongWordsModal];
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
