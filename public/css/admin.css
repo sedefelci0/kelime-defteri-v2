@@ -692,6 +692,7 @@
 }
 .wrong-word-badge--still { background: #FBEAE5; color: var(--clay-deep, #8f3f28); }
 .wrong-word-badge--learned { background: #E1F5EE; color: var(--deck-green-accent, #2D9B6F); }
+.wrong-word-badge--improving { background: var(--deck-yellow, #FEF3DC); color: var(--deck-yellow-accent, #C99010); }
 
 .wrong-word-sequence { display: flex; flex-wrap: wrap; gap: 5px; }
 .wrong-word-mark {

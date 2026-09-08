@@ -180,11 +180,28 @@ router.get('/students', requireAuth, requireOwner, async (req, res) => {
   }
 });
 
+// Üst üste bu kadar doğru yapılınca kelime "tam öğrenildi" sayılıp listeden
+// tamamen kaldırılır (4. üst üste doğruda kelime kaybolur).
+const WORD_LEARNED_STREAK = 4;
+
+// Bir dizinin sonundaki (en son denemeden geriye doğru) kesintisiz doğru
+// sayısını döner — arada bir yanlış varsa sayaç oradan sıfırlanmış demektir.
+function trailingCorrectStreak(events) {
+  let streak = 0;
+  for (let i = events.length - 1; i >= 0; i--) {
+    if (!events[i].isCorrect) break;
+    streak++;
+  }
+  return streak;
+}
+
 // Bir öğrencinin en az bir kez yanlış yaptığı kelimeleri, her kelime için
 // tüm deneme geçmişi (tarih sırasıyla doğru/yanlış) ile döner. Hiç yanlışı
-// olmayan kelimeler listede hiç görünmez. Geçmiş, word_review_events
-// tablosu eklendiği tarihten itibaren tutuluyor (bkz. routes/progress.js) —
-// bu tablo öncesindeki eski denemeler için kayıt yoktur.
+// olmayan kelimeler hiç görünmez; üst üste WORD_LEARNED_STREAK kez doğru
+// yapılmış bir kelime de "tam öğrenildi" sayılıp listeden tamamen kaldırılır
+// (arada tekrar yanlış yapılırsa seri sıfırlanır ve kelime yeniden görünür).
+// Geçmiş, word_review_events tablosu eklendiği tarihten itibaren tutuluyor
+// (bkz. routes/progress.js) — bu tablo öncesindeki eski denemeler için kayıt yoktur.
 router.get('/students/:id/wrong-words', requireAuth, requireOwner, async (req, res) => {
   try {
     const studentId = Number(req.params.id);
@@ -215,14 +232,22 @@ router.get('/students/:id/wrong-words', requireAuth, requireOwner, async (req, r
       byWord.get(r.word_id).events.push({ isCorrect: r.is_correct, reviewedAt: r.reviewed_at });
     }
 
-    const words = Array.from(byWord.values()).map((w) => ({
-      ...w,
-      stillWrong: !w.events[w.events.length - 1].isCorrect,
-      lastReviewedAt: w.events[w.events.length - 1].reviewedAt,
-    }));
+    const words = [];
+    for (const w of byWord.values()) {
+      const streak = trailingCorrectStreak(w.events);
+      if (streak >= WORD_LEARNED_STREAK) continue; // tam öğrenildi — listeden düşer
 
-    // Hâlâ yanlış yapılanlar en üstte (en yeni yanlıştan başlayarak), öğrenilmiş
-    // olanlar altta (yine en yeniden eskiye).
+      words.push({
+        ...w,
+        stillWrong: streak === 0,
+        correctStreak: streak,
+        streakGoal: WORD_LEARNED_STREAK,
+        lastReviewedAt: w.events[w.events.length - 1].reviewedAt,
+      });
+    }
+
+    // Hâlâ yanlış yapılanlar (streak 0) en üstte, düzelmekte olanlar (1-3 doğru
+    // üst üste) altta; her grup içinde en yeni deneme üstte.
     words.sort((a, b) => {
       if (a.stillWrong !== b.stillWrong) return a.stillWrong ? -1 : 1;
       return new Date(b.lastReviewedAt) - new Date(a.lastReviewedAt);

@@ -559,7 +559,7 @@ async function openWrongWordsModal(student) {
   }
 
   if (words.length === 0) {
-    wrongWordsModalList.innerHTML = '<p class="q-empty-hint">Bu öğrenci henüz hiç kelimede yanlış yapmamış (ya da kayıt tutulmaya başladığından beri).</p>';
+    wrongWordsModalList.innerHTML = '<p class="q-empty-hint">Bu öğrenci henüz hiç kelimede yanlış yapmamış, ya da yanlış yaptığı tüm kelimeleri üst üste 4 doğruyla tam öğrendi (kayıt tutulmaya başladığından beri).</p>';
     return;
   }
 
@@ -574,12 +574,17 @@ async function openWrongWordsModal(student) {
       return `<span class="wrong-word-mark ${cls}" title="${formatDate(e.reviewedAt)}">${symbol}</span>`;
     }).join('');
 
+    // Üst üste streakGoal (4) doğru yapılınca kelime backend'de listeden zaten
+    // tamamen kaldırılıyor — burada sadece "hâlâ yanlış" (streak 0) ile "üst
+    // üste 1-3 doğru yaptı, düzeliyor" durumları ayırt ediliyor.
+    const badgeHtml = w.stillWrong
+      ? '<span class="wrong-word-badge wrong-word-badge--still">Hâlâ Yanlış Yapıyor</span>'
+      : `<span class="wrong-word-badge wrong-word-badge--improving">Düzeliyor · ${w.correctStreak}/${w.streakGoal} doğru</span>`;
+
     row.innerHTML = `
       <div class="wrong-word-top">
         <div class="wrong-word-title">${w.english} <span class="wrong-word-meaning">— ${w.turkishMeaning}</span></div>
-        <span class="wrong-word-badge ${w.stillWrong ? 'wrong-word-badge--still' : 'wrong-word-badge--learned'}">
-          ${w.stillWrong ? 'Hâlâ Yanlış Yapıyor' : 'Öğrenildi'}
-        </span>
+        ${badgeHtml}
       </div>
       <div class="wrong-word-sequence">${marksHtml}</div>
     `;
