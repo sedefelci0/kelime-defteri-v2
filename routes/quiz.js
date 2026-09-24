@@ -760,6 +760,7 @@ router.get('/rooms/:code/status', requireAuth, async (req, res) => {
 // deste/üniteyi seçen sınıf arkadaşları otomatik olarak aynı havuzda buluşup
 // mevcut tryAutoMatch mantığıyla eşleşir — ayrı bir "kuyruk" sistemi gerekmez.
 const DUEL_WINDOW_LIFETIME_MS = 3 * 60 * 60 * 1000; // 3 saat — sadece havuzun ne kadar açık kalacağı, cevap süresi hâlâ duration_seconds (5 dk)
+const DUEL_QUESTION_COUNT = 20;
 
 async function resolveDuelWindow(client, userId, deckSlug, unitNum) {
   const className = await getUserClassName(userId);
@@ -784,7 +785,7 @@ async function resolveDuelWindow(client, userId, deckSlug, unitNum) {
   if (existing.length) return existing[0];
 
   const wordPool = await getUsableWordPool(deckSlug, unitNum);
-  if (wordPool.length < 4) {
+  if (wordPool.length < DUEL_QUESTION_COUNT) {
     const err = new Error('Bu ünite için yeterli kelime yok, düello açılamadı.');
     err.code = 'insufficient_words';
     throw err;
@@ -794,7 +795,7 @@ async function resolveDuelWindow(client, userId, deckSlug, unitNum) {
   const { rows: created } = await client.query(
     `INSERT INTO quiz_windows (deck_slug, unit, class_names, starts_at, ends_at, duration_seconds, question_count,
                                 allow_auto_match, allow_manual_match, allow_room_match, created_by, source)
-     VALUES ($1, $2, $3, $4, $5, 300, 4, TRUE, FALSE, TRUE, $6, 'student') RETURNING *`,
+     VALUES ($1, $2, $3, $4, $5, 300, ${DUEL_QUESTION_COUNT}, TRUE, FALSE, TRUE, $6, 'student') RETURNING *`,
     [deckSlug, unitNum, [className], now, new Date(now.getTime() + DUEL_WINDOW_LIFETIME_MS), userId]
   );
   return created[0];
