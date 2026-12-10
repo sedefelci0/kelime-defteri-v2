@@ -476,6 +476,20 @@ body.decks-dark {
 }
 .unit-duel-link:hover { opacity: 0.88; }
 
+.unit-game-link {
+  display: block;
+  padding: 7px 10px;
+  border: 1px solid rgba(23, 131, 111, .28);
+  border-radius: 8px;
+  color: #176957;
+  background: #eaf6f1;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.unit-game-link:hover { background: #d7eee5; }
+
 /* ===== Kelimeler / Konu Özetleri sekmesi ===== */
 .unit-mode-tabs {
   display: flex;

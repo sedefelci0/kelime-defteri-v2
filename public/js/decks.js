@@ -103,6 +103,17 @@ function renderUnitButtons() {
     }
     cell.appendChild(btn);
 
+    if (currentMode === 'words') {
+      const gameLink = document.createElement('button');
+      gameLink.type = 'button';
+      gameLink.className = 'unit-game-link';
+      gameLink.textContent = '🎮 Bu üniteyi oyna';
+      gameLink.addEventListener('click', () => {
+        window.location.href = `/game.html?${new URLSearchParams({ deck: currentDeck.slug, unit: u.unit }).toString()}`;
+      });
+      cell.appendChild(gameLink);
+    }
+
     const quizInfo = quizActiveByUnit[u.unit];
     if (quizInfo) {
       const quizLink = document.createElement('button');

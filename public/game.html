@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kelime Oyunu — Kelime Defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="/css/game.css" />
+</head>
+<body class="word-game-page">
+  <header class="game-topbar">
+    <a class="game-brand" href="/decks.html"><span aria-hidden="true">📚</span> Kelime Defteri</a>
+    <a class="game-home-link" href="/decks.html">← Defterlere dön</a>
+  </header>
+
+  <main class="game-shell">
+    <section class="game-setup" id="setup-panel" aria-labelledby="setup-title">
+      <p class="game-kicker">KELİME OYUNU</p>
+      <h1 id="setup-title">Harfleri sırala, kelimeyi bul</h1>
+      <div class="game-selectors">
+        <label>Kategori
+          <select id="deck-select"><option value="">Kategori seç</option></select>
+        </label>
+        <label>Ünite
+          <select id="unit-select" disabled><option value="">Önce kategori seç</option></select>
+        </label>
+      </div>
+      <div class="game-mode-row" id="mode-row" hidden>
+        <span>Oyun</span>
+        <div class="game-mode-toggle" role="group" aria-label="Oyun modu">
+          <button type="button" class="is-active" data-mode="letters">Harfleri diz</button>
+          <button type="button" data-mode="choice">Cümlede seç</button>
+        </div>
+      </div>
+      <p class="game-setup-error" id="setup-error" role="alert" hidden></p>
+      <button class="game-primary-btn" id="start-btn" type="button" disabled>Oyuna başla <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="game-round" id="round-panel" hidden aria-live="polite">
+      <div class="round-head">
+        <div>
+          <p class="game-kicker" id="round-category"></p>
+          <h1 id="round-unit"></h1>
+        </div>
+        <button class="game-small-btn" id="change-unit-btn" type="button">Ünite değiştir</button>
+      </div>
+      <div class="round-stats">
+        <span id="question-count">1 / 10</span>
+        <span>Skor <b id="score-value">0</b></span>
+        <span>Seri <b id="streak-value">0</b> 🔥</span>
+        <span>Rekor <b id="best-value">0</b></span>
+      </div>
+      <div class="round-progress"><span id="round-progress-fill"></span></div>
+
+      <article class="question-card">
+        <p class="question-label" id="question-label">İpucu</p>
+        <p class="question-prompt" id="question-prompt"></p>
+        <p class="question-translation" id="question-translation" hidden></p>
+      </article>
+
+      <div class="answer-board" id="answer-board" aria-label="Cevap alanı"></div>
+      <div class="letter-bank" id="letter-bank" aria-label="Karışık harfler"></div>
+      <div class="choice-bank" id="choice-bank" hidden></div>
+      <p class="game-feedback" id="game-feedback" role="status" aria-live="polite"></p>
+
+      <div class="game-actions" id="play-actions">
+        <button class="game-hint-btn" id="letter-hint-btn" type="button">Harf aç <small>−2</small></button>
+        <button class="game-hint-btn" id="meaning-hint-btn" type="button">Türkçesini gör <small>−3</small></button>
+        <button class="game-secondary-btn" id="clear-answer-btn" type="button">Temizle</button>
+        <button class="game-primary-btn game-submit-btn" id="submit-btn" type="button">Kontrol et <span aria-hidden="true">↵</span></button>
+      </div>
+      <button class="game-primary-btn next-btn" id="next-btn" type="button" hidden>Sonraki kelime <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="game-results" id="results-panel" hidden>
+      <p class="game-kicker">TUR TAMAMLANDI</p>
+      <h1 id="results-title">Harika iş!</h1>
+      <p class="results-score" id="results-score"></p>
+      <div class="results-columns">
+        <section><h2>Bildiklerin</h2><ul id="known-list"></ul></section>
+        <section><h2>Tekrar et</h2><ul id="missed-list"></ul></section>
+      </div>
+      <div class="results-actions">
+        <button class="game-secondary-btn" id="retry-missed-btn" type="button" hidden>Tekrar çalış</button>
+        <button class="game-primary-btn" id="play-again-btn" type="button">Yeni tur <span aria-hidden="true">↻</span></button>
+        <a class="game-secondary-btn results-link" href="/decks.html">Defterlere dön</a>
+      </div>
+    </section>
+  </main>
+  <script src="/js/game.js"></script>
+</body>
+</html>
