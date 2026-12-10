@@ -27,13 +27,6 @@
           <select id="unit-select" disabled><option value="">Önce kategori seç</option></select>
         </label>
       </div>
-      <div class="game-mode-row" id="mode-row" hidden>
-        <span>Oyun</span>
-        <div class="game-mode-toggle" role="group" aria-label="Oyun modu">
-          <button type="button" class="is-active" data-mode="letters">Harfleri diz</button>
-          <button type="button" data-mode="choice">Cümlede seç</button>
-        </div>
-      </div>
       <p class="game-setup-error" id="setup-error" role="alert" hidden></p>
       <button class="game-primary-btn" id="start-btn" type="button" disabled>Oyuna başla <span aria-hidden="true">→</span></button>
     </section>
@@ -62,7 +55,6 @@
 
       <div class="answer-board" id="answer-board" aria-label="Cevap alanı"></div>
       <div class="letter-bank" id="letter-bank" aria-label="Karışık harfler"></div>
-      <div class="choice-bank" id="choice-bank" hidden></div>
       <p class="game-feedback" id="game-feedback" role="status" aria-live="polite"></p>
 
       <div class="game-actions" id="play-actions">

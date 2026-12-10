@@ -16,13 +16,11 @@ const resultsPanel = document.getElementById('results-panel');
 const setupError = document.getElementById('setup-error');
 const letterBank = document.getElementById('letter-bank');
 const answerBoard = document.getElementById('answer-board');
-const choiceBank = document.getElementById('choice-bank');
 const gameFeedback = document.getElementById('game-feedback');
 const wordKey = (deck, unit) => `word-game-best:${deck}:${unit}`;
 
 let currentDeck = null;
 let currentUnit = null;
-let currentMode = 'letters';
 let currentWords = [];
 let roundWords = [];
 let questionIndex = 0;
@@ -32,7 +30,6 @@ let knownWords = [];
 let missedWords = [];
 let tiles = [];
 let selectedTileIds = [];
-let selectedChoice = null;
 let hintTranslationShown = false;
 let questionPenalty = 0;
 let answered = false;
@@ -146,7 +143,6 @@ function renderQuestion() {
   answered = false;
   hintTranslationShown = false;
   questionPenalty = 0;
-  selectedChoice = null;
   selectedTileIds = [];
   const letters = wordLetters(word);
   tiles = shuffle(letters.map((char, id) => ({ id, char })));
@@ -174,13 +170,11 @@ function renderQuestion() {
   gameFeedback.classList.remove('is-wrong');
   document.getElementById('play-actions').hidden = false;
   document.getElementById('next-btn').hidden = true;
-  answerBoard.hidden = currentMode === 'choice';
-  letterBank.hidden = currentMode === 'choice';
-  choiceBank.hidden = currentMode !== 'choice';
-  document.getElementById('letter-hint-btn').hidden = currentMode === 'choice';
-  document.getElementById('clear-answer-btn').hidden = currentMode === 'choice';
-  if (currentMode === 'choice') renderChoices(word);
-  else renderTiles(word);
+  answerBoard.hidden = false;
+  letterBank.hidden = false;
+  document.getElementById('letter-hint-btn').hidden = false;
+  document.getElementById('clear-answer-btn').hidden = false;
+  renderTiles(word);
 }
 
 function renderTiles(word) {
@@ -212,24 +206,6 @@ function renderTiles(word) {
     button.setAttribute('aria-label', `Harf ${tile.char}`);
     button.addEventListener('click', () => selectTile(tile.id));
     letterBank.appendChild(button);
-  });
-}
-
-function renderChoices(word) {
-  const candidates = shuffle(currentWords.filter((item) => item.id !== word.id && item.english.toLowerCase() !== word.english.toLowerCase())).slice(0, 3);
-  const options = shuffle([word, ...candidates]);
-  choiceBank.innerHTML = '';
-  options.forEach((option) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'choice-btn';
-    button.textContent = option.english;
-    button.addEventListener('click', () => {
-      if (answered) return;
-      selectedChoice = option;
-      [...choiceBank.children].forEach((item) => item.classList.toggle('is-selected', item === button));
-    });
-    choiceBank.appendChild(button);
   });
 }
 
@@ -289,9 +265,7 @@ function speakWord(word) {
 function checkAnswer() {
   if (answered) return;
   const word = currentWord();
-  const correct = currentMode === 'choice'
-    ? selectedChoice?.id === word.id
-    : normalizeAnswer(selectedTileIds.map((id) => tiles.find((tile) => tile.id === id)?.char || '').join('')) === normalizeAnswer(word.english);
+  const correct = normalizeAnswer(selectedTileIds.map((id) => tiles.find((tile) => tile.id === id)?.char || '').join('')) === normalizeAnswer(word.english);
   if (!correct) {
     answered = true;
     streak = 0;
@@ -301,7 +275,6 @@ function checkAnswer() {
     document.getElementById('streak-value').textContent = streak;
     gameFeedback.textContent = `Doğru cevap: ${word.english}`;
     gameFeedback.classList.add('is-wrong');
-    revealCorrectChoice(word);
     showNextButton();
     return;
   }
@@ -314,16 +287,7 @@ function checkAnswer() {
   document.getElementById('streak-value').textContent = streak;
   gameFeedback.textContent = `Doğru! +${earned}${streak > 1 ? ' · Seri bonusu!' : ''}`;
   speakWord(word);
-  revealCorrectChoice(word);
   showNextButton();
-}
-
-function revealCorrectChoice(word) {
-  if (currentMode !== 'choice') return;
-  [...choiceBank.children].forEach((button) => {
-    button.disabled = true;
-    if (button.textContent === word.english) button.classList.add('is-selected');
-  });
 }
 
 function showNextButton() {
@@ -368,20 +332,7 @@ function renderWordList(id, words, emptyMessage) {
   });
 }
 
-document.querySelectorAll('.game-mode-toggle button').forEach((button) => {
-  button.addEventListener('click', () => {
-    currentMode = button.dataset.mode;
-    document.querySelectorAll('.game-mode-toggle button').forEach((item) => item.classList.toggle('is-active', item === button));
-  });
-});
-
 deckSelect.addEventListener('change', () => {
-  const isYokdil = deckSelect.value === 'yokdil';
-  document.getElementById('mode-row').hidden = !isYokdil;
-  if (!isYokdil) {
-    currentMode = 'letters';
-    document.querySelectorAll('.game-mode-toggle button').forEach((button) => button.classList.toggle('is-active', button.dataset.mode === 'letters'));
-  }
   if (deckSelect.value) loadUnits(deckSelect.value);
   else {
     unitSelect.disabled = true;
@@ -408,7 +359,7 @@ document.addEventListener('keydown', (event) => {
   if (roundPanel.hidden || answered || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.key === 'Enter') { event.preventDefault(); checkAnswer(); return; }
   if (event.key === 'Backspace') { event.preventDefault(); removeLastLetter(); return; }
-  if (currentMode !== 'letters' || !/^[a-z0-9]$/i.test(event.key)) return;
+  if (!/^[a-z0-9]$/i.test(event.key)) return;
   const tile = tiles.find((item) => item.char.toLowerCase() === event.key.toLowerCase() && !selectedTileIds.includes(item.id));
   if (tile) selectTile(tile.id);
 });
@@ -425,7 +376,6 @@ async function init() {
     });
     if (params.get('deck') && available.some((deck) => deck.slug === params.get('deck'))) {
       deckSelect.value = params.get('deck');
-      document.getElementById('mode-row').hidden = deckSelect.value !== 'yokdil';
       await loadUnits(deckSelect.value, params.get('unit'));
     }
   } catch (error) {
