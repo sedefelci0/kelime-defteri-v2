@@ -133,6 +133,12 @@ async function startGame() {
 function currentWord() { return roundWords[questionIndex]; }
 function wordLetters(word) { return [...word.english].filter((char) => /[a-z0-9]/i.test(char)); }
 function normalizeAnswer(value) { return value.toLocaleLowerCase('en-US').replace(/[^a-z0-9]/g, ''); }
+function hideAnswer(text, answer) {
+  if (!text || !answer) return text || '';
+  const escapedAnswer = answer.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const answerPattern = new RegExp(`(^|[^a-z])(${escapedAnswer})(?=$|[^a-z])`, 'i');
+  return text.replace(answerPattern, '$1_____');
+}
 
 function renderQuestion() {
   const word = currentWord();
@@ -149,12 +155,19 @@ function renderQuestion() {
   document.getElementById('streak-value').textContent = streak;
   document.getElementById('round-progress-fill').style.width = `${(questionIndex / roundWords.length) * 100}%`;
   document.getElementById('question-translation').hidden = true;
-  document.getElementById('question-translation').textContent = `Türkçesi: ${word.turkish_meaning}`;
-  const prompt = word.example_sentence || word.english_explanation || 'Bu kelimenin karşılığını bul.';
-  document.getElementById('question-label').textContent = currentDeck === 'yokdil' ? 'Akademik örnek' : 'Örnek cümle';
-  document.getElementById('question-prompt').textContent = currentMode === 'choice'
-    ? prompt.replace(new RegExp(word.english.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____')
-    : prompt;
+  const isYokdil = currentDeck === 'yokdil';
+  const context = hideAnswer(word.example_sentence || word.english_explanation, word.english);
+  const questionPrompt = !isYokdil && currentMode === 'letters'
+    ? word.turkish_meaning
+    : context || word.turkish_meaning;
+  document.getElementById('question-translation').textContent = isYokdil
+    ? `Türkçesi: ${word.turkish_meaning}`
+    : `Çağrışım: ${context || 'Bu kelimeyi hatırlamaya çalış.'}`;
+  document.getElementById('question-label').textContent = isYokdil
+    ? 'Akademik örnek'
+    : currentMode === 'letters' ? 'Anlamı' : 'Çağrışım';
+  document.getElementById('question-prompt').textContent = questionPrompt;
+  document.getElementById('meaning-hint-btn').textContent = isYokdil ? 'Türkçesini gör' : 'Çağrışımı gör';
   gameFeedback.textContent = '';
   gameFeedback.classList.remove('is-wrong');
   document.getElementById('play-actions').hidden = false;
