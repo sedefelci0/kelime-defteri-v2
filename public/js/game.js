@@ -156,18 +156,20 @@ function renderQuestion() {
   document.getElementById('round-progress-fill').style.width = `${(questionIndex / roundWords.length) * 100}%`;
   document.getElementById('question-translation').hidden = true;
   const isYokdil = currentDeck === 'yokdil';
-  const context = hideAnswer(word.example_sentence || word.english_explanation, word.english);
-  const questionPrompt = !isYokdil && currentMode === 'letters'
-    ? word.turkish_meaning
-    : context || word.turkish_meaning;
+  const context = hideAnswer(word.example_sentence, word.english);
+  const englishDefinition = hideAnswer(word.english_explanation, word.english);
+  const englishClue = englishDefinition || context || 'Use the English clue to find the word.';
+  const questionPrompt = isYokdil
+    ? context || englishDefinition || 'Find the word from its academic context.'
+    : englishClue;
   document.getElementById('question-translation').textContent = isYokdil
     ? `Türkçesi: ${word.turkish_meaning}`
-    : `Çağrışım: ${context || 'Bu kelimeyi hatırlamaya çalış.'}`;
+    : `Example: ${context || 'Think of the word in context.'}`;
   document.getElementById('question-label').textContent = isYokdil
     ? 'Akademik örnek'
-    : currentMode === 'letters' ? 'Anlamı' : 'Çağrışım';
+    : englishDefinition ? 'English definition' : 'English example';
   document.getElementById('question-prompt').textContent = questionPrompt;
-  document.getElementById('meaning-hint-btn').textContent = isYokdil ? 'Türkçesini gör' : 'Çağrışımı gör';
+  document.getElementById('meaning-hint-btn').textContent = isYokdil ? 'Türkçesini gör' : 'Örnek cümleyi gör';
   gameFeedback.textContent = '';
   gameFeedback.classList.remove('is-wrong');
   document.getElementById('play-actions').hidden = false;
@@ -249,8 +251,8 @@ function updateTileDisplay() {
   });
 }
 
-function clearAnswer() {
-  selectedTileIds = [];
+function removeLastLetter() {
+  selectedTileIds.pop();
   updateTileDisplay();
 }
 
@@ -396,7 +398,7 @@ document.getElementById('change-unit-btn').addEventListener('click', () => {
 });
 document.getElementById('letter-hint-btn').addEventListener('click', revealLetter);
 document.getElementById('meaning-hint-btn').addEventListener('click', showTranslation);
-document.getElementById('clear-answer-btn').addEventListener('click', clearAnswer);
+document.getElementById('clear-answer-btn').addEventListener('click', removeLastLetter);
 document.getElementById('submit-btn').addEventListener('click', checkAnswer);
 document.getElementById('next-btn').addEventListener('click', nextQuestion);
 document.getElementById('play-again-btn').addEventListener('click', () => beginRound(currentWords));
@@ -405,7 +407,7 @@ document.getElementById('retry-missed-btn').addEventListener('click', () => begi
 document.addEventListener('keydown', (event) => {
   if (roundPanel.hidden || answered || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.key === 'Enter') { event.preventDefault(); checkAnswer(); return; }
-  if (event.key === 'Backspace') { event.preventDefault(); selectedTileIds.pop(); updateTileDisplay(); return; }
+  if (event.key === 'Backspace') { event.preventDefault(); removeLastLetter(); return; }
   if (currentMode !== 'letters' || !/^[a-z0-9]$/i.test(event.key)) return;
   const tile = tiles.find((item) => item.char.toLowerCase() === event.key.toLowerCase() && !selectedTileIds.includes(item.id));
   if (tile) selectTile(tile.id);

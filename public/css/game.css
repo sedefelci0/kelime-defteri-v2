@@ -76,6 +76,7 @@
 .game-hint-btn small { margin-left: 3px; color: #b05c14; font-family: 'IBM Plex Mono', monospace; }
 .game-submit-btn { margin-left: auto; min-height: 42px; }
 .next-btn { display: flex; width: 100%; margin-top: 14px; }
+.next-btn[hidden] { display: none; }
 .results-score { margin: 12px 0 24px; color: #536763; }
 .results-score strong { color: #17836f; font-family: 'IBM Plex Mono', monospace; font-size: 22px; }
 .results-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
