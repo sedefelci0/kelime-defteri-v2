@@ -18,7 +18,7 @@
 .game-brand, .game-home-link { color: #1b3435; text-decoration: none; font-weight: 700; }
 .game-brand { display: flex; align-items: center; gap: 9px; }
 .game-home-link { font-size: 14px; color: #4b6664; }
-.game-shell { width: min(760px, calc(100% - 32px)); margin: 38px auto 64px; }
+.game-shell { width: min(1000px, calc(100% - 32px)); margin: 38px auto 64px; }
 .game-setup, .game-round, .game-results {
   padding: clamp(20px, 5vw, 40px);
   background: #fff;
@@ -26,6 +26,13 @@
   border-radius: 12px;
   box-shadow: 0 18px 48px rgba(37, 69, 61, .09);
 }
+.game-setup { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: center; gap: 34px; }
+.game-setup-main { min-width: 0; }
+.game-explainer { padding: 20px; border-left: 1px solid #dce8e4; color: #526461; }
+.game-explainer h2 { margin: 0 0 14px; color: #1b3435; font-size: 19px; }
+.game-explainer ol { display: grid; gap: 12px; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.game-explainer li::marker { color: #17836f; font-weight: 800; }
+.game-explainer-note { margin: 18px 0 0; color: #17836f; font-size: 13px; font-weight: 700; }
 .game-kicker { margin: 0 0 8px; color: #17836f; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
 .game-setup h1, .round-head h1, .game-results h1 { margin: 0; color: #1b3435; font-size: 32px; line-height: 1.15; }
 .game-selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 28px 0 20px; }
@@ -42,7 +49,7 @@
 .game-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; color: #fff; background: #17836f; }
 .game-primary-btn:hover:not(:disabled) { background: #116b5b; }
 .game-primary-btn:disabled { opacity: .48; cursor: not-allowed; }
-.game-setup > .game-primary-btn { width: 100%; }
+.game-setup-main > .game-primary-btn { width: 100%; }
 .game-secondary-btn, .game-small-btn { color: #35514c; background: #edf4f1; }
 .game-secondary-btn:hover, .game-small-btn:hover { background: #dcebe5; }
 .game-setup-error { margin: 0 0 14px; color: #b33434; font-size: 14px; }
@@ -91,6 +98,8 @@
 @media (max-width: 560px) {
   .game-topbar { min-height: 56px; padding: 0 16px; }
   .game-shell { width: calc(100% - 20px); margin: 16px auto 32px; }
+  .game-setup { grid-template-columns: 1fr; gap: 22px; }
+  .game-explainer { padding: 18px 0 0; border-top: 1px solid #dce8e4; border-left: 0; }
   .game-selectors, .results-columns { grid-template-columns: 1fr; }
   .game-selectors { margin: 22px 0 16px; }
   .game-setup h1, .game-results h1 { font-size: 26px; }

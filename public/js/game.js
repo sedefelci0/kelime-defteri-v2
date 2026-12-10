@@ -232,6 +232,12 @@ function removeLastLetter() {
   updateTileDisplay();
 }
 
+function clearAllLetters() {
+  if (answered) return;
+  selectedTileIds = [];
+  updateTileDisplay();
+}
+
 function revealLetter() {
   if (answered) return;
   const target = wordLetters(currentWord());
@@ -350,6 +356,7 @@ document.getElementById('change-unit-btn').addEventListener('click', () => {
 document.getElementById('letter-hint-btn').addEventListener('click', revealLetter);
 document.getElementById('meaning-hint-btn').addEventListener('click', showTranslation);
 document.getElementById('clear-answer-btn').addEventListener('click', removeLastLetter);
+document.getElementById('clear-all-btn').addEventListener('click', clearAllLetters);
 document.getElementById('submit-btn').addEventListener('click', checkAnswer);
 document.getElementById('next-btn').addEventListener('click', nextQuestion);
 document.getElementById('play-again-btn').addEventListener('click', () => beginRound(currentWords));
