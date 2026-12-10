@@ -333,6 +333,10 @@ document.getElementById('profil-btn').addEventListener('click', () => {
   window.location.href = '/profil.html';
 });
 
+document.getElementById('game-btn').addEventListener('click', () => {
+  window.location.href = '/game.html';
+});
+
 document.getElementById('admin-panel-btn').addEventListener('click', () => {
   window.location.href = '/admin.html';
 });

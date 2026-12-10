@@ -253,6 +253,9 @@ body.decks-dark {
 .mini-tool-card--challenge {
   background: linear-gradient(160deg, #6366F1, #06B6D4);
 }
+.mini-tool-card--word-game {
+  background: linear-gradient(160deg, #0E9F8A, #E9A72F);
+}
 .mini-tool-icon { font-size: 22px; }
 .mini-tool-name { font-size: 13px; font-weight: 700; }
 .mini-tool-desc { font-size: 11px; color: rgba(255,255,255,0.85); }
